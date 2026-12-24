@@ -4,7 +4,7 @@
 // - Worker スクリプト (destination === "worker") は絶対に横取りしない
 //   （Moonpad / Monaco の Worker が壊れるため素通しする）
 // - リリース時は CACHE 名のバージョンを上げること
-const CACHE = "moonbit-editor-v2";
+const CACHE = "moonbit-editor-v3";
 
 const PRECACHE = [
   "./",

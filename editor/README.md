@@ -2,10 +2,10 @@
 
 **ブラウザの中の MoonBit 工房。書いて、コンパイルして、その場で実行する。**
 
-MoonBit Web Editor は、MoonBit コードをブラウザだけで書いて、コンパイルして、実行できる軽量 Web エディタです。コンパイラ（Moonc / Wasm-GC）をブラウザ内に同梱し、サーバーへコードを送りません。エディタはコードを端末内の `localStorage` に自動保存し、PWA としてインストールすればオフラインでも開きます。現在の版は v1.1.0 です（タグ `editor-v1.1.0`）。
+MoonBit Web Editor は、MoonBit コードをブラウザだけで書いて、コンパイルして、実行できる軽量 Web エディタです。コンパイラ（Moonc / Wasm-GC）をブラウザ内に同梱し、サーバーへコードを送りません。エディタはコードを端末内の `localStorage` に自動保存し、PWA としてインストールすればオフラインでも開きます。現在の版は v1.1.1 です（タグ `editor-v1.1.1`）。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
-[![Version](https://img.shields.io/badge/version-v1.1.0-38bdf8.svg)](https://github.com/watanabe3tipapa/moonbit-sandbox/tree/editor-v1.1.0)
+[![Version](https://img.shields.io/badge/version-v1.1.1-38bdf8.svg)](https://github.com/watanabe3tipapa/moonbit-sandbox/tree/editor-v1.1.1)
 [![PWA](https://img.shields.io/badge/PWA-offline%20ready-38bdf8.svg)](https://moonbit-web-editor.vercel.app/)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-LP-38bdf8.svg)](https://watanabe3tipapa.github.io/moonbit-sandbox/)
 [![GitHub issues](https://img.shields.io/github/issues/watanabe3tipapa/moonbit-sandbox.svg)](https://github.com/watanabe3tipapa/moonbit-sandbox/issues)
@@ -26,7 +26,7 @@ MoonBit の公式パッケージ `@moonbit/moonpad-monaco` を薄く包み、**M
 | ブラウザ内コンパイル・実行 | Moonc（Wasm-GC）がブラウザ内でコンパイルし、生成コードを実行します。`println` の出力を OUTPUT パネルに表示します |
 | 型診断 | 実行時に型エラー・警告をエディタ内マーカーと出力に表示します（未使用変数の警告など） |
 | 値トレーシング | 「トレース実行」で変数の値をエディタ内にインライン表示します（例: `total = 15 (5 hits)`） |
-| Lean 4 チェック | MoonBit サンプルに対応する Lean 命題テンプレートを第2エディタに入れ、Lean Playground（外部）で証明を検証します。関連チュートリアル章へのリンクを置いています |
+| Lean 4 チェック | MoonBit サンプルに対応する Lean 命題テンプレートを第2エディタに入れ、Lean Playground（外部）で証明を検証します。テンプレートの定義は lean4-tutorial の該当章ブロックを出典明示で取り込み、証明例を追記しています（FizzBuzz のみ自作テンプレート）。関連チュートリアル章へのリンクを置いています |
 | サンプル集 | Hello / フィボナッチ（再帰・型推論）/ FizzBuzz（パターンマッチ）/ Option / トレースデモ（`let mut` とループ）の5種。文字列補間は `\{ }` 形式 |
 | 自動保存 | 入力から約300msで `localStorage`（キー `moonbit-editor-code-v1`、Lean コードは `moonbit-editor-lean-v1`）に保存し、再読込後もコードを残します |
 | PWA | manifest + Service Worker。ホーム画面へ追加、オフライン起動（アプリシェルと `onig.wasm` をキャッシュ） |
@@ -92,7 +92,7 @@ editor/
 - 保存: コードのみを `localStorage` に保存します。実行結果・出力は保存しません。Lean コードは別キー（`moonbit-editor-lean-v1`）に保存します
 - Service Worker: アプリシェル（`index.html` / `index.js` / `index.css` / マニフェスト / アイコン）と `onig.wasm` をキャッシュします。画面遷移はネットワーク優先、その他同一オリジンは stale-while-revalidate です
 - Worker 素通し: `request.destination === "worker"` のリクエストは SW で処理しません（Moonpad / Monaco の Worker を壊さないため）
-- キャッシュ版: リリース時は `sw.js` の `CACHE` 名（現在 `moonbit-editor-v2`）のバージョンを上げてください
+- キャッシュ版: リリース時は `sw.js` の `CACHE` 名（現在 `moonbit-editor-v3`）のバージョンを上げてください
 
 ## 制約
 

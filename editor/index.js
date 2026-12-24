@@ -230,27 +230,34 @@ monaco.languages.setMonarchTokensProvider("lean4", {
 });
 
 // Lean テンプレート: 各 MoonBit サンプルに対応する Lean 定義と証明例。
-// いずれも Lean 4 コアのみで検証済み（Mathlib 不要）。
+// 定義ブロックは lean4-tutorial（MIT）の該当章から出典を明示して取り込み、
+// 証明例（example / theorem）はこのリポジトリで追記しました。
+// fizzbuzz のみ tutorial に対応ブロックがないため自作テンプレートと明記します。
+// いずれも Lean 4 コアのみで検証済みです（Mathlib 不要）。
 const LEAN_TEMPLATES = {
-  hello: `-- MoonBit: println("Hello, MoonBit!") への対応メモ
-def greeting : String := "Hello, MoonBit!"
+  hello: `-- 出典: lean4-tutorial 第02章 (02-setup.qmd) の greet 定義ブロック
+-- 対応する証明例はこのテンプレートで追記しました
+def greet (name : String) : String :=
+  "Hello, " ++ name ++ "!"
 
-example : greeting = "Hello, MoonBit!" := rfl
+#eval greet "Lean"
 
-#eval greeting
+example : greet "MoonBit" = "Hello, MoonBit!" := rfl
 `,
-  fib: `-- MoonBit の fib に対応する Lean の定義と性質
+  fib: `-- 出典: lean4-tutorial 第04章 (04-functions.qmd) の fib 定義ブロック
+-- 対応する証明例 (fib_add_two) はこのテンプレートで追記しました
 def fib : Nat → Nat
   | 0 => 0
   | 1 => 1
   | n + 2 => fib (n + 1) + fib n
 
+#eval fib 10   -- 55
+
 theorem fib_add_two (n : Nat) : fib (n + 2) = fib (n + 1) + fib n := by
   simp [fib]
-
-#eval fib 10
 `,
-  fizzbuzz: `-- MoonBit の fizzbuzz に対応する Lean の定義
+  fizzbuzz: `-- 自作テンプレート: lean4-tutorial に対応する FizzBuzz ブロックはありません
+-- MoonBit の fizzbuzz に対応する Lean の定義です
 def fizzbuzz (n : Nat) : String :=
   if n % 15 = 0 then "FizzBuzz"
   else if n % 3 = 0 then "Fizz"
@@ -263,20 +270,31 @@ example : fizzbuzz 5 = "Buzz" := rfl
 
 #eval fizzbuzz 15
 `,
-  option: `-- MoonBit の first / Option に対応する Lean の定義
-def first : List Nat → Option Nat
+  option: `-- 出典: lean4-tutorial 第06章 (06-dependent-types.qmd) の head? 定義ブロック
+-- 対応する証明例はこのテンプレートで追記しました
+def head? (xs : List α) : Option α :=
+  match xs with
   | [] => none
   | x :: _ => some x
 
-example : first [10, 20, 30] = some 10 := rfl
-example : first ([] : List Nat) = none := rfl
+example : head? [10, 20, 30] = some 10 := rfl
+example : head? ([] : List Nat) = none := rfl
 `,
-  trace: `-- MoonBit のループ累積 (total) に対応する Lean の計算
-def total : Nat := (List.range 5).foldl (fun acc i => acc + (i + 1)) 0
+  trace: `-- 出典: lean4-tutorial 第11章 (11-examples.qmd) 例1 の sum / product ブロック
+-- MoonBit のループ累積 (total) に対応する再帰的な合計として使います
+-- 対応する証明例はこのテンプレートで追記しました
+def sum : List Nat → Nat
+  | [] => 0
+  | x :: xs => x + sum xs
 
-example : total = 15 := rfl
+def product : List Nat → Nat
+  | [] => 1
+  | x :: xs => x * product xs
 
-#eval total
+#eval sum [1, 2, 3, 4, 5]       -- 15
+#eval product [1, 2, 3, 4, 5]   -- 120
+
+example : sum [1, 2, 3, 4, 5] = 15 := rfl
 `,
 };
 

@@ -34,7 +34,8 @@ MoonBit Web Editor の本体は `editor/` にあり、Vercel の Root Directory 
 - LP（Toolchain Showcase）: [https://watanabe3tipapa.github.io/moonbit-sandbox/](https://watanabe3tipapa.github.io/moonbit-sandbox/)
 - Editor: [https://moonbit-web-editor.vercel.app/](https://moonbit-web-editor.vercel.app/)
 - 本体: `editor/`（`index.js` / `index.html` / `esbuild.js` / `sw.js` / `manifest.webmanifest`）
-- 版: v1.1.0（タグ `editor-v1.1.0`）
+- 版: v1.1.1（タグ `editor-v1.1.1`）
+- Lean テンプレート: lean4-tutorial の該当章ブロックを出典明示で取り込み、証明例を追記します（FizzBuzz のみ自作テンプレート）
 - 保存: `localStorage` のみ（MoonBit コードと Lean コードを別キーで保存）。Service Worker はアプリシェルと `onig.wasm` のみをキャッシュし、Worker スクリプトは横取りしません
 
 ---
