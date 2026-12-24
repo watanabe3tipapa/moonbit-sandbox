@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0e1a">
+  <meta name="description" content="ブラウザで MoonBit コードを書いて、コンパイルして、実行できる軽量 Web エディタ。">
+  <title>MoonBit Web Editor</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./index.css">
+  <style>
+    :root {
+      --bg: #0a0e1a;
+      --surface: #111827;
+      --surface-raised: #1e293b;
+      --ink: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-secondary: #a78bfa;
+      --line: rgba(148, 163, 184, 0.12);
+      --radius: 16px;
+      --space: clamp(1rem, 0.9rem + 0.6vw, 1.5rem);
+    }
+
+    * { box-sizing: border-box; margin: 0; }
+
+    body {
+      font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      border-bottom: 1px solid var(--line);
+      background: rgba(10, 14, 26, 0.85);
+    }
+
+    nav {
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 0.85rem var(--space);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .logo-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+      flex-shrink: 0;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .feature-badges {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .feature-badge {
+      padding: 0.2rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(56, 189, 248, 0.08);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    #sample-select {
+      padding: 0.5rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .btn-trace {
+      padding: 0.55rem 1.2rem;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .btn-trace:hover:not(:disabled) { background: rgba(56, 189, 248, 0.12); }
+    .btn-trace:disabled { opacity: 0.55; cursor: wait; }
+
+    #sample-caption {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-bottom: 0.6rem;
+    }
+
+    /* MoonBit 値トレーシングのインライン表示 */
+    .moonbit-trace {
+      color: var(--accent-secondary);
+      font-style: italic;
+      padding-left: 0.75em;
+    }
+
+    #status {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .btn-run {
+      padding: 0.55rem 1.4rem;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      color: var(--bg);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-run:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 26px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-run:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: var(--space);
+      display: grid;
+      grid-template-rows: minmax(320px, 1fr) auto;
+      gap: 1rem;
+    }
+
+    main > div {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .editor-panel {
+      flex: 1;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    #app { height: 100%; min-height: 320px; }
+
+    .output-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 1rem 1.25rem;
+    }
+
+    .output-panel h2 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      margin-bottom: 0.6rem;
+    }
+
+    #output {
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.875rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 3.5rem;
+      color: var(--ink);
+    }
+
+    #output:empty::before {
+      content: "「実行」ボタン（または Ctrl/Cmd + Enter）で出力がここに表示されます。";
+      color: var(--muted);
+    }
+
+    /* 良いところ・欠点（正直版）セクション */
+    .review {
+      max-width: 72rem;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 var(--space) calc(var(--space) * 2);
+    }
+
+    .review h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .review .review-note {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .review-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .review-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 1.25rem 1.5rem;
+    }
+
+    .review-card h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+
+    .review-card.pros h3 { color: var(--accent); }
+    .review-card.cons h3 { color: #fbbf24; }
+
+    .review-card ul {
+      padding-left: 1.25rem;
+    }
+
+    .review-card li {
+      font-size: 0.88rem;
+      color: var(--ink);
+      margin-bottom: 0.55rem;
+    }
+
+    .review-card li span {
+      color: var(--muted);
+    }
+
+    @media (max-width: 760px) {
+      .review-grid { grid-template-columns: 1fr; }
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 1rem var(--space);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 640px) {
+      main { padding: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="logo">
+        <div class="logo-icon"></div>
+        MoonBit Web Editor
+      </div>
+      <div class="feature-badges">
+        <span class="feature-badge">ブラウザ内コンパイル（Moonc / Wasm-GC）</span>
+        <span class="feature-badge">実行時に型診断</span>
+        <span class="feature-badge">値トレーシング</span>
+      </div>
+      <div class="toolbar">
+        <label class="sr-only" for="sample-select">サンプル選択</label>
+        <select id="sample-select">
+          <option value="hello">Hello, MoonBit!</option>
+          <option value="fib">フィボナッチ（再帰・型推論）</option>
+          <option value="fizzbuzz">FizzBuzz（パターンマッチ）</option>
+          <option value="trace">ループと可変変数（トレースデモ）</option>
+          <option value="option">Option（null なしの安全な取得）</option>
+        </select>
+        <span id="status" role="status"></span>
+        <button id="trace-button" class="btn-trace" type="button" title="実行しながら変数値をインライン表示します">トレース実行</button>
+        <button id="run-button" class="btn-run" type="button">▶ 実行</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <div>
+      <p id="sample-caption">ブラウザ内蔵の Moonc (Wasm-GC) がその場でコンパイルして実行します。</p>
+      <section class="editor-panel" aria-label="コードエディタ">
+        <div id="app"></div>
+      </section>
+    </div>
+    <section class="output-panel" aria-label="実行結果">
+      <h2>OUTPUT</h2>
+      <pre id="output"></pre>
+    </section>
+  </main>
+
+  <section class="review" aria-label="このエディタの良いところと欠点">
+    <h2>このエディタについて — 良いところと欠点（正直版）</h2>
+    <p class="review-note">
+      MoonBit の Web Editor として実際に使って分かった長所と、欠点・制限をそのまま記載します。誇張なしの自己評価です。
+    </p>
+    <div class="review-grid">
+      <div class="review-card pros">
+        <h3>良いところ</h3>
+        <ul>
+          <li><strong>インストール不要・サーバー不要</strong><span> — Moonc（Wasm-GC）がブラウザ内でその場コンパイル＆実行します。コードを外部サーバーに送りません。</span></li>
+          <li><strong>型診断つき</strong><span> — 実行時に型エラーや未使用変数の警告がエディタ内のマーカーと出力に表示されます。</span></li>
+          <li><strong>値トレーシング</strong><span> — 「トレース実行」で変数の値がエディタ内にインライン表示されます（例: <code>total = 15 (5 hits)</code>）。MoonBit Playground 系の機能です。</span></li>
+          <li><strong>MoonBit の言語機能をすぐ試せる</strong><span> — パターンマッチ、Option、文字列補間 <code>\{ }</code>、型推論などのサンプルを同梱しています。</span></li>
+          <li><strong>PWA 対応</strong><span> — 一度開けば Service Worker が資産をキャッシュし、オフラインでもエディタを開けます。コードは localStorage に保存され再読込後も残ります。</span></li>
+          <li><strong>本物のエディタ体験</strong><span> — Monaco Editor によるシンタックスハイライト（TextMate 文法）で、VS Code に近い操作感です。</span></li>
+        </ul>
+      </div>
+      <div class="review-card cons">
+        <h3>欠点・制限</h3>
+        <ul>
+          <li><strong>初回ロードが重い</strong><span> — コンパイラ WASM 込みのバンドルは合計約 22MB です。回線が遅いと開くまでに時間がかかります。</span></li>
+          <li><strong>単一ファイルのみ</strong><span> — 複数パッケージ間の import や mooncakes の外部依存は使えません（moon.mod 相当のプロジェクト構成はありません）。</span></li>
+          <li><strong>できることが限られる</strong><span> — 標準出力（println）中心で、ファイル・ネットワーク・DB へのアクセスや GUI アプリの実行はできません。native バイナリの実行でもありません。</span></li>
+          <li><strong>診断は実行タイミング</strong><span> — 編集しただけでは型エラーは即時表示されず、「実行」を押して初めて診断される場合があります。</span></li>
+          <li><strong>トレースは集約表示</strong><span> — 変数の最終値とヒット回数だけが表示されます。ステップ実行・途中経過を逐一追うデバッガではありません。</span></li>
+          <li><strong>保存されるのはコードのみ</strong><span> — 実行結果・出力は保存されません。localStorage の容量上限にも制限されます。</span></li>
+          <li><strong>基盤が初期版</strong><span> — 中核の <code>@moonbit/moonpad-monaco</code> は 0.2.0 で、今後 API が変わる可能性があります。</span></li>
+          <li><strong>モバイルは操作しづらい</strong><span> — Monaco Editor は小さな画面では編集しにくく、Web Worker / WASM 対応のモダンブラウザが必要です。</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      ブラウザ内でコンパイル・実行します（単一ファイル／同一パッケージのみ）。
+      詳細は <a href="https://www.moonbitlang.com" target="_blank" rel="noopener">moonbitlang.com</a> を参照。
+    </p>
+  </footer>
+
+  <script type="module" src="./index.js"></script>
+</body>
+</html>
