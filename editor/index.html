@@ -214,9 +214,63 @@
     }
 
     #output:empty::before {
-      content: "「実行」ボタン（または Ctrl/Cmd + Enter）で出力がここに表示されます。";
+      content: "「実行」ボタン（または Ctrl/Cmd + Enter）で出力をここに表示します。";
       color: var(--muted);
     }
+
+    /* Lean 4 チェックパネル */
+    .lean-panel {
+      max-width: 72rem;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 var(--space) calc(var(--space) * 1.5);
+    }
+
+    .lean-panel h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .lean-panel .lean-desc {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 1rem;
+      max-width: 72ch;
+    }
+
+    .lean-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+
+    #lean-status {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .lean-editor-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    #lean-app { height: 260px; }
+
+    .tutorial-links {
+      margin-top: 0.9rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .tutorial-links ul { padding-left: 1.25rem; margin-top: 0.35rem; }
+    .tutorial-links li { margin-bottom: 0.3rem; }
+    .tutorial-links a { color: var(--accent); text-decoration: none; }
+    .tutorial-links a:hover { text-decoration: underline; }
 
     /* 良いところ・欠点（正直版）セクション */
     .review {
@@ -318,6 +372,7 @@
         <span class="feature-badge">ブラウザ内コンパイル（Moonc / Wasm-GC）</span>
         <span class="feature-badge">実行時に型診断</span>
         <span class="feature-badge">値トレーシング</span>
+        <span class="feature-badge">Lean 4 で仕様チェック</span>
       </div>
       <div class="toolbar">
         <label class="sr-only" for="sample-select">サンプル選択</label>
@@ -337,7 +392,7 @@
 
   <main>
     <div>
-      <p id="sample-caption">ブラウザ内蔵の Moonc (Wasm-GC) がその場でコンパイルして実行します。</p>
+      <p id="sample-caption">ブラウザ内蔵の Moonc（Wasm-GC）がその場でコンパイルして実行します。</p>
       <section class="editor-panel" aria-label="コードエディタ">
         <div id="app"></div>
       </section>
@@ -347,6 +402,34 @@
       <pre id="output"></pre>
     </section>
   </main>
+
+  <section class="lean-panel" aria-label="Lean 4 チェック">
+    <h2>Lean 4 で仕様をチェックする</h2>
+    <p class="lean-desc">
+      MoonBit のコードと対応する Lean の命題を書き、外部の Lean Playground で証明を検証します。
+      Lean 本体は Editor に内蔵しません。MoonBit コードを自動変換する機能ではなく、同じ性質を Lean 側でも確かめるための作業台です。
+    </p>
+    <div class="lean-toolbar">
+      <button id="lean-template-button" class="btn-trace" type="button">対応テンプレートを入れる</button>
+      <button id="lean-copy-button" class="btn-trace" type="button">Lean コードをコピー</button>
+      <a id="lean-open-link" class="btn-run" style="text-decoration:none;" href="https://live.lean-lang.org/" target="_blank" rel="noopener">Lean Playground で開く</a>
+      <span id="lean-status" role="status"></span>
+    </div>
+    <div class="lean-editor-panel">
+      <div id="lean-app"></div>
+    </div>
+    <div class="tutorial-links">
+      <p>関連するチュートリアル章（lean4-tutorial）:</p>
+      <ul>
+        <li><a href="https://watanabe3tipapa.github.io/lean4-tutorial/06-dependent-types.html" target="_blank" rel="noopener">06. 依存型</a> — Option や依存型の考え方</li>
+        <li><a href="https://watanabe3tipapa.github.io/lean4-tutorial/07-propositions.html" target="_blank" rel="noopener">07. 命題</a> — 命題と証明の基本</li>
+        <li><a href="https://watanabe3tipapa.github.io/lean4-tutorial/08-basic-tactics.html" target="_blank" rel="noopener">08. 基本タクティクス</a></li>
+        <li><a href="https://watanabe3tipapa.github.io/lean4-tutorial/09-advanced-tactics.html" target="_blank" rel="noopener">09. 高度なタクティクス</a></li>
+        <li><a href="https://watanabe3tipapa.github.io/lean4-tutorial/10-exercises.html" target="_blank" rel="noopener">10. 演習</a></li>
+        <li><a href="https://watanabe3tipapa.github.io/lean4-tutorial/14-editor-integration.html" target="_blank" rel="noopener">14. エディタ統合</a> — ブラウザ版とデスクトップ版の制約</li>
+      </ul>
+    </div>
+  </section>
 
   <section class="review" aria-label="このエディタの良いところと欠点">
     <h2>このエディタについて — 良いところと欠点（正直版）</h2>
@@ -358,10 +441,11 @@
         <h3>良いところ</h3>
         <ul>
           <li><strong>インストール不要・サーバー不要</strong><span> — Moonc（Wasm-GC）がブラウザ内でその場コンパイル＆実行します。コードを外部サーバーに送りません。</span></li>
-          <li><strong>型診断つき</strong><span> — 実行時に型エラーや未使用変数の警告がエディタ内のマーカーと出力に表示されます。</span></li>
-          <li><strong>値トレーシング</strong><span> — 「トレース実行」で変数の値がエディタ内にインライン表示されます（例: <code>total = 15 (5 hits)</code>）。MoonBit Playground 系の機能です。</span></li>
+          <li><strong>型診断つき</strong><span> — 実行時に型エラーや未使用変数の警告をエディタ内マーカーと出力に表示します。</span></li>
+          <li><strong>値トレーシング</strong><span> — 「トレース実行」で変数の値をエディタ内にインライン表示します（例: <code>total = 15 (5 hits)</code>）。MoonBit Playground 系の機能です。</span></li>
           <li><strong>MoonBit の言語機能をすぐ試せる</strong><span> — パターンマッチ、Option、文字列補間 <code>\{ }</code>、型推論などのサンプルを同梱しています。</span></li>
-          <li><strong>PWA 対応</strong><span> — 一度開けば Service Worker が資産をキャッシュし、オフラインでもエディタを開けます。コードは localStorage に保存され再読込後も残ります。</span></li>
+          <li><strong>Lean 4 で仕様チェック</strong><span> — MoonBit のサンプルに対応する Lean 命題テンプレートを用意し、外部の Lean Playground で証明を検証します。チュートリアル章への導線も置いています。</span></li>
+          <li><strong>PWA 対応</strong><span> — 一度開けば Service Worker が資産をキャッシュし、オフラインでもエディタを開きます。コードを localStorage に保存し、再読込後もコードを残します。</span></li>
           <li><strong>本物のエディタ体験</strong><span> — Monaco Editor によるシンタックスハイライト（TextMate 文法）で、VS Code に近い操作感です。</span></li>
         </ul>
       </div>
@@ -371,9 +455,10 @@
           <li><strong>初回ロードが重い</strong><span> — コンパイラ WASM 込みのバンドルは合計約 22MB です。回線が遅いと開くまでに時間がかかります。</span></li>
           <li><strong>単一ファイルのみ</strong><span> — 複数パッケージ間の import や mooncakes の外部依存は使えません（moon.mod 相当のプロジェクト構成はありません）。</span></li>
           <li><strong>できることが限られる</strong><span> — 標準出力（println）中心で、ファイル・ネットワーク・DB へのアクセスや GUI アプリの実行はできません。native バイナリの実行でもありません。</span></li>
-          <li><strong>診断は実行タイミング</strong><span> — 編集しただけでは型エラーは即時表示されず、「実行」を押して初めて診断される場合があります。</span></li>
-          <li><strong>トレースは集約表示</strong><span> — 変数の最終値とヒット回数だけが表示されます。ステップ実行・途中経過を逐一追うデバッガではありません。</span></li>
-          <li><strong>保存されるのはコードのみ</strong><span> — 実行結果・出力は保存されません。localStorage の容量上限にも制限されます。</span></li>
+          <li><strong>診断は実行タイミング</strong><span> — 編集しただけでは型エラーは即時表示しません。「実行」を押して初めて診断します。</span></li>
+          <li><strong>トレースは集約表示</strong><span> — 変数の最終値とヒット回数だけを表示します。ステップ実行・途中経過を逐一追うデバッガではありません。</span></li>
+          <li><strong>Lean は外部実行</strong><span> — Lean 本体は内蔵せず、Lean Playground（外部サービス）で検証します。MoonBit コードを Lean へ自動変換する機能はありません。</span></li>
+          <li><strong>保存するのはコードのみ</strong><span> — 実行結果・出力は保存しません。localStorage の容量上限の範囲で保存します。</span></li>
           <li><strong>基盤が初期版</strong><span> — 中核の <code>@moonbit/moonpad-monaco</code> は 0.2.0 で、今後 API が変わる可能性があります。</span></li>
           <li><strong>モバイルは操作しづらい</strong><span> — Monaco Editor は小さな画面では編集しにくく、Web Worker / WASM 対応のモダンブラウザが必要です。</span></li>
         </ul>

@@ -13,7 +13,7 @@ MoonBit の軽量 Web エディタをはじめ、ツールチェインを実際�
 
 | ブランチ | 役割 | 公開 |
 |---|---|---|
-| `main` | LP（GitHub Pages）と MoonBit Web Editor（Vercel）の公開用。`main` への push で両方が自動デプロイされます | 公開する |
+| `main` | LP（GitHub Pages）と MoonBit Web Editor（Vercel）の公開用。`main` への push で両方を自動デプロイします | 公開する |
 
 MoonBit Web Editor の本体は `editor/` にあり、Vercel の Root Directory は `editor` です。LP はリポジトリ直下の `index.html` で、GitHub Pages の Actions ワークフロー（`.github/workflows/pages.yml`）がリポジトリ全体を artifact としてアップロードします（`.nojekyll` あり）。公開サイトは MoonBit ランタイムへライブ接続しません — Editor のコンパイラ（Moonc / Wasm-GC）はブラウザ内で動きます。
 
@@ -27,15 +27,15 @@ MoonBit Web Editor の本体は `editor/` にあり、Vercel の Root Directory 
 
 ### MoonBit Web Editor
 
-ブラウザ内で MoonBit コードを書いて、コンパイルして、実行できる軽量 Web エディタです。公式の `@moonbit/moonpad-monaco` が提供するシンタックスハイライト、実行時の型診断、Moonc（Wasm-GC）によるブラウザ内コンパイル・実行、値トレーシングを備え、PWA としてオフラインでも開きます。
+ブラウザ内で MoonBit コードを書いて、コンパイルして、実行できる軽量 Web エディタです。公式の `@moonbit/moonpad-monaco` が提供するシンタックスハイライト、実行時の型診断、Moonc（Wasm-GC）によるブラウザ内コンパイル・実行、値トレーシングを備え、PWA としてオフラインでも開きます。加えて Lean 4 チェックパネルで、MoonBit のサンプルに対応する Lean 命題を書き、外部の Lean Playground で証明を検証します。
 
 > **正直版メモ（良いところと欠点）:** 良い点はインストール不要でその場実行できること、型診断と値トレーシングがブラウザだけで完結すること。欠点は初回ロード約22MB（コンパイラ WASM 込み）、単一ファイルのみ（外部パッケージ不可）、診断は実行タイミングであること。詳細は Editor 画面内の「良いところと欠点（正直版）」に明記しています。
 
 - LP（Toolchain Showcase）: [https://watanabe3tipapa.github.io/moonbit-sandbox/](https://watanabe3tipapa.github.io/moonbit-sandbox/)
 - Editor: [https://moonbit-web-editor.vercel.app/](https://moonbit-web-editor.vercel.app/)
 - 本体: `editor/`（`index.js` / `index.html` / `esbuild.js` / `sw.js` / `manifest.webmanifest`）
-- 版: v1.0.0（タグ `editor-v1.0.0`）
-- 保存: `localStorage` のみ（コード）。Service Worker はアプリシェルと `onig.wasm` のみをキャッシュし、Worker スクリプトは横取りしません
+- 版: v1.1.0（タグ `editor-v1.1.0`）
+- 保存: `localStorage` のみ（MoonBit コードと Lean コードを別キーで保存）。Service Worker はアプリシェルと `onig.wasm` のみをキャッシュし、Worker スクリプトは横取りしません
 
 ---
 
@@ -71,7 +71,7 @@ LP は GitHub Pages（Actions）で公開します。ワークフロー（`.gith
 
 ### Vercel（MoonBit Web Editor）
 
-Editor は Vercel で公開します。プロジェクトの GitHub 連携と `main` への push で自動デプロイされます。
+Editor は Vercel で公開します。プロジェクトの GitHub 連携と `main` への push で自動デプロイします。
 
 - Root Directory: `editor`
 - Build Command: `npm run build`（= `node esbuild.js`）

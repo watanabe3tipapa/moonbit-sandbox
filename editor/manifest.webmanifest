@@ -1,7 +1,7 @@
 {
   "name": "MoonBit Web Editor",
   "short_name": "MoonBit Editor",
-  "description": "ブラウザで MoonBit コードを書いて実行できる軽量 Web エディタ",
+  "description": "ブラウザで MoonBit コードを書き、コンパイルし、実行する軽量 Web エディタ",
   "lang": "ja",
   "start_url": "./",
   "scope": "./",

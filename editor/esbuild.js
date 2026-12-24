@@ -6,8 +6,8 @@ fs.rmSync("./dist", { recursive: true, force: true });
 fs.mkdirSync("./dist/icons", { recursive: true });
 
 // Monaco 本体（index.js）と Monaco の editor.worker を dist 直下に出力する。
-// Moonpad の moonc / LSP 相当は moonpad-monaco バンドル内に Blob Worker として
-// 内蔵されているため、個別ファイルのコピーは不要（onig.wasm のみ要コピー）。
+// Moonpad の Moonc Worker は moonpad-monaco バンドル内に Blob Worker として
+// 内蔵しているため、個別ファイルのコピーは不要です（onig.wasm のみコピーします）。
 esbuild.buildSync({
   entryPoints: [
     "./index.js",

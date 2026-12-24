@@ -1,7 +1,7 @@
 {
   "name": "moonbit-web-editor",
-  "version": "1.0.0",
-  "description": "ブラウザで MoonBit コードを書いてコンパイル・実行できる軽量 Web エディタ（PWA）",
+  "version": "1.1.0",
+  "description": "ブラウザで MoonBit コードを書き、コンパイルし、実行する軽量 Web エディタ（PWA）。Lean 4 チェックパネル付き",
   "private": true,
   "type": "commonjs",
   "scripts": {

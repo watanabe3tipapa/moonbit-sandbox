@@ -13,7 +13,7 @@ const moon = moonbitMode.init({
 const SAMPLES = {
   hello: {
     label: "Hello, MoonBit!",
-    caption: "ブラウザ内蔵の Moonc (Wasm-GC) がその場でコンパイルして実行します。",
+    caption: "ブラウザ内蔵の Moonc（Wasm-GC）がその場でコンパイルして実行します。",
     code: `fn main {
   println("Hello, MoonBit!")
 }
@@ -58,7 +58,7 @@ fn main {
   },
   trace: {
     label: "ループと可変変数（トレースデモ）",
-    caption: "let mut とループ。「トレース実行」ボタンで変数値がエディタ内にインライン表示されます。",
+    caption: "let mut とループ。「トレース実行」ボタンで変数値をエディタ内にインライン表示します。",
     code: `fn main {
   let mut total = 0
   for i in 1..=5 {
@@ -161,7 +161,7 @@ async function run() {
 runButton.addEventListener("click", run);
 editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, run);
 
-// コードは localStorage に保存され、再読込後も残る
+// コードを localStorage に保存し、再読込後も残します
 let saveTimer;
 model.onDidChangeContent(() => {
   clearTimeout(saveTimer);
@@ -191,12 +191,159 @@ traceButton.addEventListener("click", async () => {
   status.textContent = "トレース実行中…";
   try {
     await trace(model.uri.toString());
-    status.textContent = "トレース完了（変数値がインライン表示されます）";
+    status.textContent = "トレース完了（変数値をインライン表示しました）";
   } catch (error) {
     output.textContent = `トレースに失敗しました: ${error}`;
     status.textContent = "エラー";
   } finally {
     traceButton.disabled = false;
+  }
+});
+
+// Lean 4 チェックパネル: MoonBit のサンプルに対応する Lean 命題テンプレートを書き、
+// 外部サービス（Lean Playground）で証明を検証する。Lean 本体は内蔵しない。
+monaco.languages.register({ id: "lean4" });
+monaco.languages.setMonarchTokensProvider("lean4", {
+  tokenizer: {
+    root: [
+      [/\s+/, "white"],
+      [/--.*$/, "comment"],
+      [/\/-(?!-)/, "comment", "@comment"],
+      [/"([^"\\]|\\.)*"/, "string"],
+      [/#(eval|check|print|reduce|reduce_option)\b/, "keyword"],
+      [
+        /\b(theorem|lemma|def|fn|fun|match|with|import|namespace|section|end|variable|variables|axiom|example|by|do|if|then|else|let|in|return|forall|exists|structure|inductive|class|instance|where|show|have|suffices)\b/,
+        "keyword",
+      ],
+      [/\b(Nat|Int|Bool|String|Char|Prop|Sort|Type|Option|List|Unit)\b/, "type"],
+      [/[0-9][0-9_]*/, "number"],
+      [/∀|∃|→|←|↔|∧|∨|¬|∈|∉|≤|≥|≠|×|∘|λ/, "operator"],
+      [/[A-Za-z_][A-Za-z0-9_']*/, "identifier"],
+      [/[()[\]{}⟨⟩]/, "delimiter"],
+    ],
+    comment: [
+      [/[^-]+/, "comment"],
+      [/-\//, "comment", "@pop"],
+      [/-/, "comment"],
+    ],
+  },
+});
+
+// Lean テンプレート: 各 MoonBit サンプルに対応する Lean 定義と証明例。
+// いずれも Lean 4 コアのみで検証済み（Mathlib 不要）。
+const LEAN_TEMPLATES = {
+  hello: `-- MoonBit: println("Hello, MoonBit!") への対応メモ
+def greeting : String := "Hello, MoonBit!"
+
+example : greeting = "Hello, MoonBit!" := rfl
+
+#eval greeting
+`,
+  fib: `-- MoonBit の fib に対応する Lean の定義と性質
+def fib : Nat → Nat
+  | 0 => 0
+  | 1 => 1
+  | n + 2 => fib (n + 1) + fib n
+
+theorem fib_add_two (n : Nat) : fib (n + 2) = fib (n + 1) + fib n := by
+  simp [fib]
+
+#eval fib 10
+`,
+  fizzbuzz: `-- MoonBit の fizzbuzz に対応する Lean の定義
+def fizzbuzz (n : Nat) : String :=
+  if n % 15 = 0 then "FizzBuzz"
+  else if n % 3 = 0 then "Fizz"
+  else if n % 5 = 0 then "Buzz"
+  else toString n
+
+example : fizzbuzz 15 = "FizzBuzz" := rfl
+example : fizzbuzz 3 = "Fizz" := rfl
+example : fizzbuzz 5 = "Buzz" := rfl
+
+#eval fizzbuzz 15
+`,
+  option: `-- MoonBit の first / Option に対応する Lean の定義
+def first : List Nat → Option Nat
+  | [] => none
+  | x :: _ => some x
+
+example : first [10, 20, 30] = some 10 := rfl
+example : first ([] : List Nat) = none := rfl
+`,
+  trace: `-- MoonBit のループ累積 (total) に対応する Lean の計算
+def total : Nat := (List.range 5).foldl (fun acc i => acc + (i + 1)) 0
+
+example : total = 15 := rfl
+
+#eval total
+`,
+};
+
+const LEAN_STORAGE_KEY = "moonbit-editor-lean-v1";
+const leanModel = monaco.editor.createModel(
+  localStorage.getItem(LEAN_STORAGE_KEY) ?? LEAN_TEMPLATES.hello,
+  "lean4",
+  monaco.Uri.parse("lean:/main.lean"),
+);
+
+monaco.editor.create(document.getElementById("lean-app"), {
+  model: leanModel,
+  theme: "vs-dark",
+  automaticLayout: true,
+  minimap: { enabled: false },
+  fontSize: 13,
+  fontFamily: "'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace",
+  scrollBeyondLastLine: false,
+  lineNumbers: "off",
+});
+
+// Lean Playground へのリンク: コードを #code= に URL エンコードして渡す
+// （Playground は #code / #codez の両形式を受け付ける）
+const leanOpenLink = document.getElementById("lean-open-link");
+const leanStatus = document.getElementById("lean-status");
+function refreshLeanLink() {
+  leanOpenLink.href = `https://live.lean-lang.org/#code=${encodeURIComponent(
+    leanModel.getValue(),
+  )}`;
+}
+refreshLeanLink();
+
+let leanSaveTimer;
+leanModel.onDidChangeContent(() => {
+  refreshLeanLink();
+  clearTimeout(leanSaveTimer);
+  leanSaveTimer = setTimeout(
+    () => localStorage.setItem(LEAN_STORAGE_KEY, leanModel.getValue()),
+    300,
+  );
+});
+
+// サンプル対応テンプレートを Lean エディタに入れる
+document
+  .getElementById("lean-template-button")
+  .addEventListener("click", () => {
+    const template = LEAN_TEMPLATES[sampleSelect.value] ?? LEAN_TEMPLATES.hello;
+    leanModel.setValue(template);
+    leanStatus.textContent = "対応する Lean テンプレートを入れました";
+  });
+
+// コードをクリップボードへコピーする（Playground への貼り付け用フォールバック）
+document.getElementById("lean-copy-button").addEventListener("click", async () => {
+  const code = leanModel.getValue();
+  try {
+    await navigator.clipboard.writeText(code);
+    leanStatus.textContent =
+      "コピーしました。Lean Playground に貼り付けて検証してください";
+  } catch {
+    const textarea = document.createElement("textarea");
+    textarea.value = code;
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand("copy");
+    textarea.remove();
+    leanStatus.textContent =
+      "コピーしました。Lean Playground に貼り付けて検証してください";
   }
 });
 
