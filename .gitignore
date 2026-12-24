@@ -1,4 +1,12 @@
 .DS_Store
+Thumbs.db
+*.log
 node_modules/
-dist/
+.env
+.env.*
+__pycache__/
+*.pyc
+
+# MoonBit Web Editor build output
+editor/dist/
 .vercel/
