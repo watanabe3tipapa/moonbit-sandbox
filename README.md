@@ -24,6 +24,7 @@ MoonBit Web Editor の本体は `editor/` にあり、Vercel の Root Directory 
 | # | プロジェクト | 状態 | 入口 |
 |---|---|---|---|
 | 01 | [MoonBit Web Editor](editor/) | Active | [LP](index.html) / [Editor](https://moonbit-web-editor.vercel.app) / [README](editor/README.md) |
+| 02 | [Junk Drawer](junk-drawer/) | Active | [LP](junk-drawer/) / [Viewer](junk-drawer/) / [README](junk-drawer/README.md) |
 
 ### MoonBit Web Editor
 
@@ -37,6 +38,13 @@ MoonBit Web Editor の本体は `editor/` にあり、Vercel の Root Directory 
 - 版: v1.1.1（タグ `editor-v1.1.1`）
 - Lean テンプレート: lean4-tutorial の該当章ブロックを出典明示で取り込み、証明例を追記します（FizzBuzz のみ自作テンプレート）
 - 保存: `localStorage` のみ（MoonBit コードと Lean コードを別キーで保存）。Service Worker はアプリシェルと `onig.wasm` のみをキャッシュし、Worker スクリプトは横取りしません
+
+### Junk Drawer
+
+チャートを次々に生成し、生成し尽くしたところで陳列するビューアです。第2ツールとして、外部ライブラリを使わずに SVG チャートを生成し、「こんなチャートができてしまうよ」という出来栄えを標本として並べます。大半は決定的な疑似乱数で生成する標本データで、数点は MoonBit の実測データを混ぜ、`実測` バッジで区別します。
+
+- Viewer: [https://watanabe3tipapa.github.io/moonbit-sandbox/junk-drawer/](https://watanabe3tipapa.github.io/moonbit-sandbox/junk-drawer/)
+- 本体: `junk-drawer/`（`index.html` に生成器と陳列カタログを同梱）
 
 ---
 
@@ -58,6 +66,9 @@ moonbit-sandbox/
 │   ├── vercel.json             #   Vercel ビルド設定とヘッダー
 │   ├── package.json            #   依存定義（lockfile 込み）
 │   └── README.md               #   Editor の詳細ドキュメント
+├── junk-drawer/                    # 第2ツール: チャート陳列ビューア（GitHub Pages）
+│   ├── index.html              #   陳列ビューア本体（SVG 生成器・標本カタログ・実測値）
+│   └── README.md               #   Junk Drawer の詳細ドキュメント
 ├── LICENSE                     # MIT
 └── README.md                   # このファイル
 ```
@@ -90,6 +101,7 @@ python3 -m http.server 8000
 ```
 
 - Sandbox ホーム（LP）: `http://localhost:8000/`
+- Junk Drawer: `http://localhost:8000/junk-drawer/`
 
 MoonBit Web Editor は Node でのビルドが必要です。Service Worker の登録には `http://localhost` などのオリジンが必要です。`file://` で開くと PWA 以外の機能のみ動作します。
 

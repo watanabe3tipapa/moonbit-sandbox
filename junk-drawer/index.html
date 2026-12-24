@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070c15'/%3E%3Crect x='4.5' y='4.5' width='23' height='23' rx='5' fill='none' stroke='%2338bdf8'/%3E%3Cpath d='M9 23V10l7 6 7-6v13' fill='none' stroke='%2338bdf8' stroke-width='2.2'/%3E%3C/svg%3E">
+<title>junk-drawer — chart specimens</title>
+<meta name="description" content="チャートを次々に生成して陳列する MoonBit sandbox の第2ツール。標本チャートと MoonBit 実測データの陳列棚。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&amp;family=Roboto+Mono:wght@400;700&amp;family=Noto+Sans+JP:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #0b0b0b;
+  --accent: #38bdf8;
+  --accent-deep: #0284c7;
+  --muted: #f2f2f2;
+  --border: #0b0b0b;
+  --faint: #525252;
+  --radius: 4px;
+  --font-ui: Inter, "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, "Noto Mono", monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  padding: 28px;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+code { font-family: var(--font-mono); border: 2px dashed var(--border); background: var(--bg); padding: 1px 6px; border-radius: 2px; font-size: 0.86em; }
+.frame {
+  max-width: 1000px;
+  margin: 0 auto;
+  border: 6px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--muted), transparent 36%);
+  overflow: hidden;
+}
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 22px;
+  border-bottom: 4px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 0.82rem; font-weight: 700; }
+.mark { width: 17px; height: 17px; border: 3px solid var(--border); background: var(--accent); display: inline-block; }
+.tag {
+  padding: 3px 9px;
+  border: 3px solid var(--border);
+  border-radius: 2px;
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hero { padding: 38px 24px 32px; border-bottom: 4px solid var(--border); }
+.eyebrow { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); margin-bottom: 10px; }
+h1 {
+  display: table;
+  padding: 6px 16px;
+  margin-bottom: 16px;
+  border: 3px solid var(--border);
+  border-radius: 2px;
+  background: var(--bg);
+  font-size: clamp(2.2rem, 1.5rem + 3vw, 3.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.lead { max-width: 66ch; font-size: 1.05rem; }
+.lead strong { font-weight: 700; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.projects { padding: 24px; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+h2 { font-size: 1.1rem; font-weight: 700; }
+h2::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; vertical-align: 1px; background: var(--accent); border: 3px solid var(--border); }
+.count { font-family: var(--font-mono); font-size: 0.7rem; color: var(--faint); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+.specimen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 4px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.specimen.measured { box-shadow: 10px 10px 0 var(--border); }
+.specimen-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 2px solid var(--border);
+  border-radius: 2px;
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.badge.measured { background: var(--fg); color: var(--bg); }
+.index-no { font-family: var(--font-mono); font-size: 0.68rem; color: var(--faint); }
+.specimen h3 { font-size: 1.25rem; line-height: 1.3; letter-spacing: -0.01em; }
+.chart-box {
+  border: 3px solid var(--border);
+  border-radius: 2px;
+  background: var(--bg);
+  padding: 10px;
+}
+.chart-box svg { display: block; width: 100%; height: auto; }
+.specimen p { font-size: 0.9rem; }
+.specimen .meta { margin-top: auto; padding-top: 8px; font-family: var(--font-mono); font-size: 0.68rem; color: var(--faint); }
+.measure-note {
+  border: 3px dashed var(--border);
+  border-radius: 2px;
+  padding: 14px 18px;
+  font-size: 0.88rem;
+  margin-bottom: 20px;
+  background: var(--bg);
+}
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btn {
+  display: inline-block;
+  padding: 7px 12px;
+  border: 3px solid var(--border);
+  border-radius: 2px;
+  background: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-decoration: none;
+  line-height: 1.2;
+}
+.btn:hover { background: var(--fg); color: var(--bg); }
+.btn.ghost { background: var(--bg); }
+.btn.ghost:hover { background: var(--fg); color: var(--bg); }
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 24px;
+  border-top: 4px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--faint);
+}
+footer a { text-decoration-thickness: 2px; text-underline-offset: 3px; }
+@media (max-width: 640px) {
+  body { padding: 10px; }
+  .frame { border-width: 4px; }
+  .masthead { align-items: flex-start; flex-direction: column; padding: 14px 16px; }
+  .hero { padding: 28px 16px 24px; }
+  .projects { padding: 16px; }
+  .grid { grid-template-columns: 1fr; }
+  .specimen.measured { box-shadow: 6px 6px 0 var(--border); }
+  footer { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print {
+  body { padding: 0; }
+  .frame { border: 0; background: #fff; }
+  .specimen { break-inside: avoid; box-shadow: none; }
+  .btn { text-decoration: underline; }
+}
+@page { size: A4; margin: 16mm; }
+</style>
+</head>
+<body>
+
+<div class="frame">
+
+  <header class="masthead">
+    <span class="brand"><span class="mark"></span>moonbit-sandbox / junk-drawer</span>
+    <span class="tag">charts / public</span>
+  </header>
+
+  <main>
+
+    <section class="hero">
+      <p class="eyebrow">Junk drawer — chart specimens</p>
+      <h1>Junk Drawer</h1>
+      <p class="lead">チャートを次々に生成し、生成し尽くしたところで陳列するビューアです。「こんなチャートができてしまうよ」という出来栄えをそのまま並べます。大半は決定的な疑似乱数で生成した標本データですが、数点は MoonBit の実測データを混ぜています。</p>
+      <div class="stats">
+        <span class="tag" id="stat-total">標本 — 件</span>
+        <span class="tag" id="stat-types">種別 — 種</span>
+        <span class="tag" id="stat-measured">実測 — 点</span>
+      </div>
+    </section>
+
+    <section class="projects" aria-labelledby="projects-heading">
+      <div class="section-head">
+        <h2 id="projects-heading">Specimens</h2>
+        <span class="count" id="specimen-count">— specimens</span>
+      </div>
+
+      <div class="measure-note">
+        <strong>実測データの注記:</strong> 01 と 02 は MoonBit Web Editor（v1.1.1）で各サンプルを5回実行し、クリックから「実行完了」までの時間を計測した実測値です（Chrome headless / 2026-12-24 / コンパイル込み）。コンパイル時間が支配的なため、サンプル間の差は誤差範囲に収まります。その他の標本は決定的な疑似乱数で生成します。
+      </div>
+
+      <div class="grid" id="grid"></div>
+
+      <div class="links">
+        <a class="btn" href="https://moonbit-web-editor.vercel.app" target="_blank" rel="noopener">MoonBit Web Editor を開く</a>
+        <a class="btn ghost" href="https://github.com/watanabe3tipapa/moonbit-sandbox/blob/main/junk-drawer/README.md" target="_blank" rel="noopener">README</a>
+        <a class="btn ghost" href="../">Sandbox ホームへ</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>moonbit-sandbox · junk-drawer · 2026</span>
+    <a href="https://github.com/watanabe3tipapa/moonbit-sandbox">github.com/watanabe3tipapa/moonbit-sandbox</a>
+  </footer>
+
+</div>
+
+<script>
+"use strict";
+
+/* ---------- 決定的な疑似乱数とデータ形状 ---------- */
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shapeData(shape, seed, n) {
+  const rnd = mulberry32(seed);
+  const out = [];
+  let v = 20 + rnd() * 20;
+  for (let i = 0; i < n; i++) {
+    const t = i / Math.max(1, n - 1);
+    let x;
+    switch (shape) {
+      case "increasing": x = 8 + 84 * t + (rnd() - 0.5) * 10; break;
+      case "decreasing": x = 92 - 78 * t + (rnd() - 0.5) * 10; break;
+      case "sine": x = 50 + 36 * Math.sin(t * Math.PI * 4 + seed) + (rnd() - 0.5) * 6; break;
+      case "walk": v += (rnd() - 0.42) * 18; v = Math.max(4, Math.min(96, v)); x = v; break;
+      case "spiky": x = 10 + rnd() * 12 + (rnd() < 0.14 ? 55 + rnd() * 30 : 0); break;
+      case "plateau": x = (t < 0.45 ? 24 : 74) + (rnd() - 0.5) * 8; break;
+      default: x = 20 + rnd() * 60;
+    }
+    out.push(Math.round(x * 10) / 10);
+  }
+  return out;
+}
+
+/* ---------- SVG チャート生成器（外部ライブラリなし） ---------- */
+const W = 320, H = 180, PAD = { l: 34, r: 12, t: 14, b: 26 };
+const INK = "#0b0b0b", ACC = "#0284c7", ACC2 = "#38bdf8", FAINT = "#525252";
+
+function axes(maxV, unit) {
+  const iw = W - PAD.l - PAD.r, ih = H - PAD.t - PAD.b;
+  let g = "";
+  for (let i = 0; i <= 3; i++) {
+    const y = PAD.t + ih - (ih * i) / 3;
+    const val = Math.round((maxV * i) / 3);
+    g += `<line x1="${PAD.l}" y1="${y.toFixed(1)}" x2="${W - PAD.r}" y2="${y.toFixed(1)}" stroke="#0b0b0b" stroke-opacity="0.12"/>`;
+    g += `<text x="${PAD.l - 5}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-family="Roboto Mono,monospace" font-size="9" fill="${FAINT}">${val}${i === 3 && unit ? unit : ""}</text>`;
+  }
+  g += `<line x1="${PAD.l}" y1="${PAD.t}" x2="${PAD.l}" y2="${PAD.t + ih}" stroke="${INK}" stroke-width="2"/>`;
+  g += `<line x1="${PAD.l}" y1="${PAD.t + ih}" x2="${W - PAD.r}" y2="${PAD.t + ih}" stroke="${INK}" stroke-width="2"/>`;
+  return { g, iw, ih, base: PAD.t + ih };
+}
+
+function points(data, maxV) {
+  const iw = W - PAD.l - PAD.r, ih = H - PAD.t - PAD.b;
+  return data.map((v, i) => {
+    const x = PAD.l + (iw * i) / (data.length - 1);
+    const y = PAD.t + ih - (ih * Math.min(v, maxV)) / maxV;
+    return [x, y];
+  });
+}
+
+function barChart(data, labels, unit) {
+  const maxV = Math.max(...data) * 1.15;
+  const ax = axes(maxV, unit);
+  const slot = ax.iw / data.length;
+  const bw = Math.min(34, slot * 0.62);
+  let g = ax.g;
+  data.forEach((v, i) => {
+    const h = (ax.ih * v) / maxV;
+    const x = PAD.l + slot * i + (slot - bw) / 2;
+    g += `<rect x="${x.toFixed(1)}" y="${(ax.base - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${ACC}"/>`;
+    g += `<text x="${(x + bw / 2).toFixed(1)}" y="${(ax.base - h - 4).toFixed(1)}" text-anchor="middle" font-family="Roboto Mono,monospace" font-size="9" font-weight="700" fill="${INK}">${v}</text>`;
+    if (labels) g += `<text x="${(x + bw / 2).toFixed(1)}" y="${ax.base + 15}" text-anchor="middle" font-family="Roboto Mono,monospace" font-size="8.5" fill="${FAINT}">${labels[i]}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
+}
+
+function lineChart(data, { area = false, unit = "" } = {}) {
+  const maxV = Math.max(...data) * 1.15;
+  const ax = axes(maxV, unit);
+  const pts = points(data, maxV);
+  const path = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+  let g = ax.g;
+  if (area) g += `<path d="${path} L${pts[pts.length - 1][0].toFixed(1)},${ax.base} L${pts[0][0].toFixed(1)},${ax.base} Z" fill="${ACC2}" fill-opacity="0.35"/>`;
+  g += `<path d="${path}" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
+  pts.forEach((p) => { g += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="${ACC}" stroke="${INK}"/>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
+}
+
+function scatterChart(seed) {
+  const rnd = mulberry32(seed);
+  const ax = axes(100, "");
+  let g = ax.g;
+  for (let i = 0; i < 42; i++) {
+    const x = rnd() * 100;
+    const y = Math.max(2, Math.min(98, x * 0.72 + (rnd() - 0.5) * 34));
+    const px = PAD.l + (ax.iw * x) / 100;
+    const py = ax.base - (ax.ih * y) / 100;
+    g += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4" fill="${ACC}" fill-opacity="0.55" stroke="${INK}" stroke-width="1.2"/>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
+}
+
+function donutChart(seed) {
+  const rnd = mulberry32(seed);
+  const shares = [0.42, 0.24, 0.16, 0.11, 0.07].map((s) => s * (0.85 + rnd() * 0.3));
+  const total = shares.reduce((a, b) => a + b, 0);
+  const R = 62, cx = 128, cy = 92;
+  const colors = ["#0284c7", "#38bdf8", "#0b0b0b", "#7dd3fc", "#e2e8f0"];
+  let acc = -Math.PI / 2;
+  let g = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${INK}" stroke-width="2"/>`;
+  shares.forEach((s, i) => {
+    const a1 = acc + (s / total) * Math.PI * 2;
+    const large = a1 - acc > Math.PI ? 1 : 0;
+    const x1 = cx + R * Math.cos(acc), y1 = cy + R * Math.sin(acc);
+    const x2 = cx + R * Math.cos(a1), y2 = cy + R * Math.sin(a1);
+    g += `<path d="M${x1.toFixed(1)},${y1.toFixed(1)} A${R},${R} 0 ${large} 1 ${x2.toFixed(1)},${y2.toFixed(1)} L${cx},${cy} Z" fill="${colors[i]}" fill-opacity="0.85" stroke="${INK}" stroke-width="1.5"/>`;
+    acc = a1;
+  });
+  g += `<circle cx="${cx}" cy="${cy}" r="26" fill="#ffffff" stroke="${INK}" stroke-width="2"/>`;
+  shares.forEach((s, i) => {
+    const y = 44 + i * 20;
+    g += `<rect x="216" y="${y - 10}" width="11" height="11" fill="${colors[i]}" stroke="${INK}"/>`;
+    g += `<text x="233" y="${y}" font-family="Roboto Mono,monospace" font-size="10" fill="${INK}">${Math.round((s / total) * 100)}%</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
+}
+
+function radarChart(seed) {
+  const rnd = mulberry32(seed);
+  const labels = ["速度", "正確さ", "量", "省力", "再現性", "速さ"];
+  const vals = labels.map(() => 0.3 + rnd() * 0.65);
+  const cx = 160, cy = 94, R = 62;
+  const pt = (i, f) => {
+    const a = -Math.PI / 2 + (i * Math.PI * 2) / labels.length;
+    return [cx + R * f * Math.cos(a), cy + R * f * Math.sin(a)];
+  };
+  let g = "";
+  [0.33, 0.66, 1].forEach((f) => {
+    const ring = labels.map((_, i) => pt(i, f).map((v) => v.toFixed(1)).join(",")).join(" ");
+    g += `<polygon points="${ring}" fill="none" stroke="${INK}" stroke-opacity="0.25"/>`;
+  });
+  labels.forEach((label, i) => {
+    const [x, y] = pt(i, 1.22);
+    g += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-family="Roboto Mono,monospace" font-size="10" fill="${INK}">${label}</text>`;
+  });
+  const poly = vals.map((v, i) => pt(i, v).map((x) => x.toFixed(1)).join(",")).join(" ");
+  g += `<polygon points="${poly}" fill="${ACC2}" fill-opacity="0.45" stroke="${INK}" stroke-width="2"/>`;
+  vals.forEach((v, i) => { const [x, y] = pt(i, v); g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${ACC}" stroke="${INK}"/>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
+}
+
+function heatmapChart(seed) {
+  const rnd = mulberry32(seed);
+  const cols = 12, rows = 6, cw = 23, ch = 22, ox = 22, oy = 20;
+  let g = "";
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const v = Math.max(0, Math.min(1, 0.5 + 0.32 * Math.sin(x * 0.7 + seed) * Math.cos(y * 0.9) + (rnd() - 0.5) * 0.3));
+      g += `<rect x="${ox + x * (cw + 2)}" y="${oy + y * (ch + 2)}" width="${cw}" height="${ch}" fill="${ACC}" fill-opacity="${(0.12 + v * 0.85).toFixed(2)}" stroke="${INK}" stroke-width="1"/>`;
+    }
+  }
+  g += `<text x="${ox}" y="${oy - 6}" font-family="Roboto Mono,monospace" font-size="9" fill="${FAINT}">low → high</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
+}
+
+function histogramChart(seed) {
+  const rnd = mulberry32(seed);
+  const buckets = new Array(11).fill(0);
+  for (let i = 0; i < 260; i++) {
+    const v = Math.max(0, Math.min(1, 0.5 + (rnd() + rnd() + rnd() - 1.5) * 0.42));
+    buckets[Math.min(10, Math.floor(v * 11))]++;
+  }
+  return barChart(buckets.map((n) => Math.round(n)), null, "");
+}
+
+/* ---------- 陳列カタログ ---------- */
+// 実測データ: MoonBit Web Editor v1.1.1 / Chrome headless / 2026-12-24
+// 「実行」クリックから「実行完了」表示まで（ms、コンパイル込み）。各サンプル5回実行の中央値と fib の試行列。
+const MEASURED_BARS = [
+  { label: "Hello", ms: 468 },
+  { label: "fib", ms: 482 },
+  { label: "FizzBuzz", ms: 483 },
+  { label: "Option", ms: 483 },
+  { label: "トレース", ms: 483 },
+];
+const MEASURED_FIB_TRIALS = [480, 466, 484, 482, 483];
+
+const SPECIMENS = [
+  { measured: true, title: "MoonBit 実行時間（サンプル別）", meta: "bar × measured / median of 5 runs", desc: "各サンプルを5回実行し、中央値を棒グラフにします。コンパイル込みの時間はほぼ揃います。", svg: () => barChart(MEASURED_BARS.map((d) => d.ms), MEASURED_BARS.map((d) => d.label), "ms") },
+  { measured: true, title: "fib 実行時間（試行列）", meta: "line × measured / fib sample, 5 trials", desc: "fib サンプルを続けて5回実行した時間の推移です。初回を含む全試行をそのまま並べます。", svg: () => lineChart(MEASURED_FIB_TRIALS, { unit: "ms" }) },
+  { title: "右肩上がり棒", meta: "bar × increasing / seed 11", desc: "増加列を棒で並べます。軸と数値ラベルを付けます。", svg: () => barChart(shapeData("increasing", 11, 7), null, "") },
+  { title: "揺れる折れ線", meta: "line × sine / seed 12", desc: "周期波に小さな揺らぎを加えた列を折れ線でなぞります。", svg: () => lineChart(shapeData("sine", 12, 24), {}) },
+  { title: "ランダムウォーク面", meta: "area × walk / seed 13", desc: "歩行列を面チャートにします。上限と下限で切り詰めます。", svg: () => lineChart(shapeData("walk", 13, 24), { area: true }) },
+  { title: "スパイク散布", meta: "scatter × spiky(seed) / n=42", desc: "散布図にスパイク状の外れ点を混ぜます。相関の上に外れ点を置きます。", svg: () => scatterChart(14) },
+  { title: "構成比ドーナツ", meta: "donut × shares / seed 15", desc: "5要素のドーナツチャートです。凡例に構成比を表示します。", svg: () => donutChart(15) },
+  { title: "六角レーダー", meta: "radar × random / seed 16", desc: "6軸レーダーに乱数列を載せます。", svg: () => radarChart(16) },
+  { title: "熱の格子", meta: "heatmap × wave+noise / seed 17", desc: "波とノイズを混ぜた12×6の濃淡格子です。", svg: () => heatmapChart(17) },
+  { title: "分布の山", meta: "histogram × pseudo-normal / n=260", desc: "疑似乱数260点を11階級に数えた分布です。山の形を確認します。", svg: () => histogramChart(18) },
+  { title: "下降棒", meta: "bar × decreasing / seed 19", desc: "減少列を棒で並べます。増加版と対で置きます。", svg: () => barChart(shapeData("decreasing", 19, 7), null, "") },
+  { title: "周期面", meta: "area × sine / seed 20", desc: "周期波を面で塗ります。折れ線版と対で置きます。", svg: () => lineChart(shapeData("sine", 20, 24), { area: true }) },
+  { title: "歩行折れ線", meta: "line × walk / seed 21", desc: "ランダムウォークを折れ線でなぞります。", svg: () => lineChart(shapeData("walk", 21, 24), {}) },
+  { title: "スパイク棒", meta: "bar × spiky / seed 22", desc: "スパイクを含む列を棒で並べます。外れ点の突出を確認します。", svg: () => barChart(shapeData("spiky", 22, 10), null, "") },
+  { title: "段差の面", meta: "area × plateau / seed 23", desc: "途中で段差を上がる列を面で塗ります。", svg: () => lineChart(shapeData("plateau", 23, 18), { area: true }) },
+  { title: "相関散布", meta: "scatter × correlated / seed 24", desc: "正の相関を持つ散布図です。回帰の目安を目視で確かめます。", svg: () => scatterChart(24) },
+  { title: "構成比ドーナツ II", meta: "donut × shares / seed 25", desc: "種の違うドーナツをもう1枚置きます。色の割り当てを確認します。", svg: () => donutChart(25) },
+  { title: "熱の格子 II", meta: "heatmap × wave+noise / seed 26", desc: "種の違う格子をもう1枚置きます。濃淡の範囲を確認します。", svg: () => heatmapChart(26) },
+  { title: "減少折れ線", meta: "line × decreasing / seed 27", desc: "減少列を折れ線でなぞります。", svg: () => lineChart(shapeData("decreasing", 27, 18), {}) },
+  { title: "六角レーダー II", meta: "radar × random / seed 28", desc: "種の違うレーダーをもう1枚置きます。6軸の形の差を確認します。", svg: () => radarChart(28) },
+];
+
+const grid = document.getElementById("grid");
+SPECIMENS.forEach((s, i) => {
+  const no = String(i + 1).padStart(2, "0");
+  const card = document.createElement("article");
+  card.className = "specimen" + (s.measured ? " measured" : "");
+  card.innerHTML = `
+    <div class="specimen-head">
+      <span class="badge${s.measured ? " measured" : ""}">${s.measured ? "実測" : "標本"}</span>
+      <span class="index-no">${no}</span>
+    </div>
+    <h3>${s.title}</h3>
+    <div class="chart-box">${s.svg()}</div>
+    <p>${s.desc}</p>
+    <p class="meta">${s.meta}</p>`;
+  grid.appendChild(card);
+});
+
+document.getElementById("specimen-count").textContent = `${String(SPECIMENS.length).padStart(2, "0")} specimens`;
+document.getElementById("stat-total").textContent = `標本 ${SPECIMENS.length} 件`;
+document.getElementById("stat-types").textContent = `種別 8 種`;
+document.getElementById("stat-measured").textContent = `実測 ${SPECIMENS.filter((s) => s.measured).length} 点`;
+</script>
+
+</body>
+</html>
