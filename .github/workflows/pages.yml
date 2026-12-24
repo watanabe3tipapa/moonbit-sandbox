@@ -1,12 +1,8 @@
-# GitHub Pages (Actions) で LP (index.html) を公開するワークフロー
-name: Deploy LP to GitHub Pages
+name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
-    paths:
-      - "index.html"
-      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -27,20 +23,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Prepare site (LP のみを公開)
-        run: |
-          mkdir -p _site
-          cp index.html _site/index.html
-
-      - name: Setup Pages
+      - name: Configure Pages
         uses: actions/configure-pages@v5
-
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
-
-      - name: Deploy to GitHub Pages
+          path: .
+      - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
